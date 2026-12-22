@@ -3,19 +3,31 @@ revision = 3
 requires-python = ">=3.12"
 
 [options]
-exclude-newer = "2026-10-31T12:55:49.881278Z"
+exclude-newer = "2026-12-15T02:35:29.584357Z"
 exclude-newer-span = "P7D"
+
+[[package]]
+name = "array-type"
+version = "0.1.0"
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+dependencies = [
+    { name = "numpy" },
+]
 
 [[package]]
 name = "array-utility"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "array-type" },
     { name = "numpy" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "numpy" }]
+requires-dist = [
+    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4" },
+    { name = "numpy" },
+]
 
 [[package]]
 name = "numpy"

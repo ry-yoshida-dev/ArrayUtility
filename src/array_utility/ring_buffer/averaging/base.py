@@ -6,7 +6,7 @@ import warnings
 
 
 from ..base import BaseRingBuffer
-from ...types import NumericArray
+from array_type import NumericArray
 
 
 @dataclass

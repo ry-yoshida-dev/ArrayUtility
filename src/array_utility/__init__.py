@@ -1,6 +1,6 @@
 from .ema import BitEMACalculator, EMACalculator
 from .ring_buffer import AveragingRingBuffer, BitAveragingRingBuffer, BitRingBuffer, RingBuffer
-from .types import FloatArray, IntegerArray, NumericArray, UInt8Array
+from array_type import FloatArray, IntegerArray, NumericArray, UInt8Array
 
 __all__ = [
     # ema

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .base import BaseStandardRingBuffer
-from ...types import NumericArray
+from array_type import NumericArray
 
 
 @dataclass

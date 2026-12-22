@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import TypeVar
 
-from ..types import IntegerArray, NumericArray
+from array_type import IntegerArray, NumericArray
 
 
 BaseRingBufferT = TypeVar("BaseRingBufferT", bound="BaseRingBuffer")

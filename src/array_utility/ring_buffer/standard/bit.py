@@ -6,7 +6,7 @@ from typing import cast
 import numpy as np
 
 from .base import BaseStandardRingBuffer
-from ...types import NumericArray, UInt8Array
+from array_type import NumericArray, UInt8Array
 
 
 @dataclass
