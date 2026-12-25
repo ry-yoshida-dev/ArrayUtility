@@ -95,7 +95,8 @@ class BaseRingBuffer(ABC):
         NumericArray
             The most recently stored vector with shape (*feature_shape).
         """
-        return self.value[self._index - 1]
+        latest: NumericArray = self.value[self._index - 1]
+        return latest
 
     @property
     def ordered_indices(self) -> IntegerArray:
