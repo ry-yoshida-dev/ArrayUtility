@@ -3,7 +3,7 @@ from .bit import BitAveragingRingBuffer
 from .normal import AveragingRingBuffer
 
 __all__ = [
-    "BaseAveragingRingBuffer",
     "AveragingRingBuffer",
+    "BaseAveragingRingBuffer",
     "BitAveragingRingBuffer",
 ]
