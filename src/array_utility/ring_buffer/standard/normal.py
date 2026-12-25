@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from array_type import NumericArray
 
 from .base import BaseStandardRingBuffer
-from array_type import NumericArray
 
 
 @dataclass

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import warnings
 from abc import abstractmethod
 from dataclasses import dataclass
-import warnings
+
+from array_type import NumericArray
 
 from ..base import BaseRingBuffer
-from array_type import NumericArray
 
 
 @dataclass

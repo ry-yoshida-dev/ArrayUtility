@@ -4,6 +4,6 @@ from .normal import RingBuffer
 
 __all__ = [
     "BaseStandardRingBuffer",
-    "RingBuffer",
     "BitRingBuffer",
+    "RingBuffer",
 ]

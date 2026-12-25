@@ -1,14 +1,11 @@
 from __future__ import annotations
-import numpy as np
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import TypeVar
+from typing import Self
 
+import numpy as np
 from array_type import IntegerArray, NumericArray
-
-
-BaseRingBufferT = TypeVar("BaseRingBufferT", bound="BaseRingBuffer")
 
 
 @dataclass
@@ -144,10 +141,10 @@ class BaseRingBuffer(ABC):
 
     @classmethod
     def build(
-        cls: type[BaseRingBufferT],
+        cls,
         n: int,
         init_value: NumericArray,
-    ) -> BaseRingBufferT:
+    ) -> Self:
         """
         Create a buffer instance pre-filled with an initial tensor of shape.
 
@@ -160,7 +157,7 @@ class BaseRingBuffer(ABC):
 
         Returns
         -------
-        BaseRingBufferT
+        Self
             The buffer instance.
         """
 

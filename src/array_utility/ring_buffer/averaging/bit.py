@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from typing import cast
 
 import numpy as np
+from array_type import IntegerArray, NumericArray, UInt8Array
 
 from .base import BaseAveragingRingBuffer
-from array_type import IntegerArray, NumericArray, UInt8Array
 
 
 @dataclass

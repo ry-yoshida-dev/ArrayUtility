@@ -6,17 +6,16 @@ from pathlib import Path
 
 import numpy as np
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from array_utility import (  # noqa: E402
+from array_utility import (
     AveragingRingBuffer,
-    BitEMACalculator,
     BitAveragingRingBuffer,
+    BitEMACalculator,
     BitRingBuffer,
     EMACalculator,
 )
-from array_utility.ring_buffer.standard import RingBuffer  # noqa: E402
+from array_utility.ring_buffer.standard import RingBuffer
 
 
 class TestEMACalculator(unittest.TestCase):
