@@ -2,7 +2,7 @@
 
 ## Overview
 
-`ArrayUtility` provides typed, NumPy-based utilities for streaming array operations: exponential moving average (EMA) and fixed-size ring buffers, including bit-oriented variants for `uint8` data.
+`ArrayUtility` provides typed, NumPy-based utilities for packed and streaming arrays: the grouping of rows in packed arrays (`RowGroups`, e.g. the detections of each image of a batch), read-only views for immutable value types (`ReadOnlyArray`), and exponential moving average (EMA) and fixed-size ring buffers, including bit-oriented variants for `uint8` data.
 
 ## Installation
 
@@ -18,7 +18,14 @@ pip install . --extra-index-url https://ry-yoshida-dev.github.io/python-index/si
 
 ```python
 import numpy as np
-from array_utility import EMACalculator, AveragingRingBuffer
+from array_utility import AveragingRingBuffer, EMACalculator, RowGroups
+
+# Rows of three images packed into one array
+scores = np.array([0.9, 0.2, 0.8, 0.7])
+groups = RowGroups.from_counts(np.array([2, 0, 2]))
+print(scores[groups.rows_of(2)])  # [0.8, 0.7]
+rows, confident_groups = groups.select(scores > 0.5)
+print(scores[rows], confident_groups.counts)  # [0.9, 0.8, 0.7] [1, 0, 2]
 
 # EMA
 ema = EMACalculator(alpha=0.2, value=np.array([0.0, 0.0], dtype=np.float32))
