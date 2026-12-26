@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy",
-    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@v0.1.0",
+    "array-type>=0.1.0",
 ]
 
 [project.urls]
@@ -33,6 +33,32 @@ where = ["src"]
 [tool.setuptools.package-data]
 array_utility = ["py.typed"]
 
+[tool.mypy]
+mypy_path = "src"
+files = ["src", "tests"]
+explicit_package_bases = true
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["error"]
+
+[dependency-groups]
+dev = [
+    "basedpyright",
+    "mypy",
+    "pytest",
+    "ruff",
+]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
 [tool.uv]
 exclude-newer = "7 days"
 exclude-newer-package = {array-type = false}
@@ -40,3 +66,6 @@ exclude-newer-package = {array-type = false}
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+array-type = {index = "ry-yoshida-dev"}

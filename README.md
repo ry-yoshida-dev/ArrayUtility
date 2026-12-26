@@ -8,8 +8,10 @@
 
 Requires Python 3.12+.
 
+Own dependencies such as `array-type` come from the ry-yoshida-dev package index:
+
 ```bash
-pip install .
+pip install . --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
 ```
 
 ## Usage
@@ -28,5 +30,5 @@ buf = AveragingRingBuffer.build(n=3, init_value=np.array([0.0, 0.0], dtype=np.fl
 buf.update(np.array([1.0, 2.0], dtype=np.float32))
 buf.update(np.array([2.0, 4.0], dtype=np.float32))
 print(buf.latest)  # [2.0, 4.0]
-print(buf.mean)    # mean over fixed window size (n=3)
+print(buf.mean)  # mean over fixed window size (n=3)
 ```
