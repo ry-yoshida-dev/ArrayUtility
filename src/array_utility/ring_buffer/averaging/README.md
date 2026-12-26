@@ -32,7 +32,9 @@ print(buf.mean)
 import numpy as np
 from array_utility import BitAveragingRingBuffer
 
-bit_avg_buf = BitAveragingRingBuffer.build(n=3, init_value=np.array([0b00000000], dtype=np.uint8))
+bit_avg_buf = BitAveragingRingBuffer.build(
+    n=3, init_value=np.array([0b00000000], dtype=np.uint8)
+)
 bit_avg_buf.extend(np.array([[0b11110000], [0b11110000], [0b00001111]], dtype=np.uint8))
 print(bit_avg_buf.mean)
 ```

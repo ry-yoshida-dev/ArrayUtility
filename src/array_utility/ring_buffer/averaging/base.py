@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -11,7 +11,7 @@ from ..base import BaseRingBuffer
 
 
 @dataclass
-class BaseAveragingRingBuffer(BaseRingBuffer):
+class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
     _accumulator: NumericArray = field(init=False)
 
     def __post_init__(self) -> None:
@@ -54,8 +54,14 @@ class BaseAveragingRingBuffer(BaseRingBuffer):
         """
         self._validate_vector_shape(value)
         old_value = self.value[self._index]
-        np.add(self._accumulator, self._sum_chunk(value[None, ...]), out=self._accumulator)
-        np.subtract(self._accumulator, self._sum_chunk(old_value[None, ...]), out=self._accumulator)
+        np.add(
+            self._accumulator, self._sum_chunk(value[None, ...]), out=self._accumulator
+        )
+        np.subtract(
+            self._accumulator,
+            self._sum_chunk(old_value[None, ...]),
+            out=self._accumulator,
+        )
         self.value[self._index] = value
         self._update_index()
 
@@ -81,7 +87,9 @@ class BaseAveragingRingBuffer(BaseRingBuffer):
         end_space = self.n - self._index
         if m <= end_space:
             old_chunk = self.value[self._index : self._index + m]
-            np.subtract(self._accumulator, self._sum_chunk(old_chunk), out=self._accumulator)
+            np.subtract(
+                self._accumulator, self._sum_chunk(old_chunk), out=self._accumulator
+            )
             np.add(self._accumulator, self._sum_chunk(values), out=self._accumulator)
             self.value[self._index : self._index + m] = values
         else:
@@ -89,10 +97,18 @@ class BaseAveragingRingBuffer(BaseRingBuffer):
             second_values = values[end_space:]
             old_first = self.value[self._index :]
             old_second = self.value[: m - end_space]
-            np.subtract(self._accumulator, self._sum_chunk(old_first), out=self._accumulator)
-            np.subtract(self._accumulator, self._sum_chunk(old_second), out=self._accumulator)
-            np.add(self._accumulator, self._sum_chunk(first_values), out=self._accumulator)
-            np.add(self._accumulator, self._sum_chunk(second_values), out=self._accumulator)
+            np.subtract(
+                self._accumulator, self._sum_chunk(old_first), out=self._accumulator
+            )
+            np.subtract(
+                self._accumulator, self._sum_chunk(old_second), out=self._accumulator
+            )
+            np.add(
+                self._accumulator, self._sum_chunk(first_values), out=self._accumulator
+            )
+            np.add(
+                self._accumulator, self._sum_chunk(second_values), out=self._accumulator
+            )
             self.value[self._index :] = first_values
             self.value[: m - end_space] = second_values
         self._update_index(m)

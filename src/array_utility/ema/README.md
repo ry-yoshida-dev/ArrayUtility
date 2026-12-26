@@ -31,7 +31,9 @@ print(ema.value)
 import numpy as np
 from array_utility import BitEMACalculator
 
-bit_ema = BitEMACalculator.build(alpha=0.4, value=np.array([0b00000000], dtype=np.uint8))
+bit_ema = BitEMACalculator.build(
+    alpha=0.4, value=np.array([0b00000000], dtype=np.uint8)
+)
 bit_ema.update(np.array([0b11110000], dtype=np.uint8))
 print(bit_ema.value)
 ```
