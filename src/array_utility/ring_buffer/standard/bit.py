@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import cast
+from typing import cast, override
 
 import numpy as np
 from array_type import NumericArray, UInt8Array
@@ -15,6 +15,7 @@ class BitRingBuffer(BaseStandardRingBuffer):
     Ring buffer for bit-encoded vectors (for example, pHash bytes).
     """
 
+    @override
     def _validate_dtype(self) -> None:
         """
         Validate that stored vectors are uint8 byte arrays.
@@ -27,6 +28,7 @@ class BitRingBuffer(BaseStandardRingBuffer):
         if self.value.dtype != np.uint8:
             raise TypeError(f"value dtype must be uint8, but got {self.value.dtype}")
 
+    @override
     def update(self, value: NumericArray) -> None:
         """
         Update the buffer with a new vector.
@@ -40,6 +42,7 @@ class BitRingBuffer(BaseStandardRingBuffer):
             raise TypeError(f"value dtype must be uint8, but got {value.dtype}")
         super().update(value)
 
+    @override
     def extend(self, values: NumericArray) -> None:
         """
         Extend the buffer with new vectors.
@@ -54,6 +57,7 @@ class BitRingBuffer(BaseStandardRingBuffer):
         super().extend(values)
 
     @property
+    @override
     def mean(self) -> UInt8Array:
         """
         Get bitwise majority value over the whole buffer.

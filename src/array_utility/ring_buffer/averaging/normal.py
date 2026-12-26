@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import override
 
 import numpy as np
 from array_type import NumericArray
@@ -10,6 +11,7 @@ from .base import BaseAveragingRingBuffer
 
 @dataclass
 class AveragingRingBuffer(BaseAveragingRingBuffer):
+    @override
     def _sum_chunk(self, values: NumericArray) -> NumericArray:
         """
         Sum vectors over a chunk.
@@ -27,6 +29,7 @@ class AveragingRingBuffer(BaseAveragingRingBuffer):
         return np.sum(values, axis=0)
 
     @property
+    @override
     def mean(self) -> NumericArray:
         """
         Get the mean of the buffer.

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import cast
+from typing import cast, override
 
 import numpy as np
 from array_type import IntegerArray, NumericArray, UInt8Array
@@ -15,6 +15,7 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
     Ring buffer for bit-encoded vectors with cached bit-count updates.
     """
 
+    @override
     def _validate_dtype(self) -> None:
         """
         Validate that stored vectors are uint8 byte arrays.
@@ -27,6 +28,7 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
         if self.value.dtype != np.uint8:
             raise TypeError(f"value dtype must be uint8, but got {self.value.dtype}")
 
+    @override
     def update(self, value: NumericArray) -> None:
         """
         Update the buffer with a new vector.
@@ -40,6 +42,7 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
             raise TypeError(f"value dtype must be uint8, but got {value.dtype}")
         super().update(value)
 
+    @override
     def extend(self, values: NumericArray) -> None:
         """
         Extend the buffer with new vectors.
@@ -53,6 +56,7 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
             raise TypeError(f"values dtype must be uint8, but got {values.dtype}")
         super().extend(values)
 
+    @override
     def _sum_chunk(self, values: NumericArray) -> IntegerArray:
         """
         Sum unpacked bits over a chunk.
@@ -70,6 +74,7 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
         return np.sum(np.unpackbits(cast(UInt8Array, values), axis=-1), axis=0)
 
     @property
+    @override
     def mean(self) -> UInt8Array:
         """
         Get bitwise majority value over the whole buffer.
