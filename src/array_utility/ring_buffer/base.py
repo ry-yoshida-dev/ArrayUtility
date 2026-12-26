@@ -33,7 +33,9 @@ class BaseRingBuffer(ABC):
         if self.value.ndim == 1:
             raise ValueError(f"value must be 2D or higher, but got {self.value.ndim}")
         if self.value.shape[0] != self.n:
-            raise ValueError(f"value first axis length ({self.value.shape[0]}) must match n ({self.n})")
+            raise ValueError(
+                f"value first axis length ({self.value.shape[0]}) must match n ({self.n})"
+            )
 
     @abstractmethod
     def update(self, value: NumericArray) -> None:
@@ -83,7 +85,9 @@ class BaseRingBuffer(ABC):
             raise ValueError(f"values ndim {values.ndim} must match {self.value.ndim}")
         expected_shape = self.value.shape[1:]
         if values.shape[1:] != expected_shape:
-            raise ValueError(f"values shape[1:] {values.shape[1:]} must match {expected_shape}")
+            raise ValueError(
+                f"values shape[1:] {values.shape[1:]} must match {expected_shape}"
+            )
 
     @property
     def latest(self) -> NumericArray:
@@ -179,4 +183,3 @@ class BaseRingBuffer(ABC):
         """
 
         self._index = (self._index + step) % self.n
-

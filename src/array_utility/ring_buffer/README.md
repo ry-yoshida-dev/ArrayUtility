@@ -22,7 +22,7 @@ buf = AveragingRingBuffer.build(n=3, init_value=np.array([0.0, 0.0], dtype=np.fl
 buf.update(np.array([1.0, 2.0], dtype=np.float32))
 buf.extend(np.array([[2.0, 2.0], [3.0, 3.0]], dtype=np.float32))
 
-print(buf.latest)        # most recent vector
-print(buf.get_last_k(2)) # last k vectors
-print(buf.mean)          # mean over all buffer slots
+print(buf.latest)  # most recent vector
+print(buf.get_last_k(2))  # last k vectors
+print(buf.mean)  # mean over all buffer slots
 ```

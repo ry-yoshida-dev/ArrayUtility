@@ -35,7 +35,9 @@ class TestEMACalculator(unittest.TestCase):
 
 class TestBitEMACalculator(unittest.TestCase):
     def test_value_thresholds_bits_with_ema(self) -> None:
-        ema = BitEMACalculator.build(alpha=0.4, value=np.array([0b00000000], dtype=np.uint8))
+        ema = BitEMACalculator.build(
+            alpha=0.4, value=np.array([0b00000000], dtype=np.uint8)
+        )
         ema.update(np.array([0b11110000], dtype=np.uint8))
         np.testing.assert_array_equal(ema.value, np.array([0b00000000], dtype=np.uint8))
 
@@ -46,12 +48,16 @@ class TestBitEMACalculator(unittest.TestCase):
         with self.assertRaises(TypeError):
             BitEMACalculator.build(alpha=0.2, value=np.array([1.0], dtype=np.float32))  # pyright: ignore[reportArgumentType]
 
-        ema = BitEMACalculator.build(alpha=0.2, value=np.array([0b00000000], dtype=np.uint8))
+        ema = BitEMACalculator.build(
+            alpha=0.2, value=np.array([0b00000000], dtype=np.uint8)
+        )
         with self.assertRaises(TypeError):
             ema.update(np.array([1.0], dtype=np.float32))  # pyright: ignore[reportArgumentType]
 
     def test_requires_matching_shape(self) -> None:
-        ema = BitEMACalculator.build(alpha=0.2, value=np.array([0b00000000], dtype=np.uint8))
+        ema = BitEMACalculator.build(
+            alpha=0.2, value=np.array([0b00000000], dtype=np.uint8)
+        )
         with self.assertRaises(ValueError):
             ema.update(np.array([0b11110000, 0b00001111], dtype=np.uint8))
 
@@ -66,7 +72,9 @@ class TestRingBuffer(unittest.TestCase):
         buf.update(np.array([1.0, 1.0], dtype=np.float32))
         buf.extend(np.array([[2.0, 2.0], [3.0, 3.0]], dtype=np.float32))
 
-        np.testing.assert_array_equal(buf.latest, np.array([3.0, 3.0], dtype=np.float32))
+        np.testing.assert_array_equal(
+            buf.latest, np.array([3.0, 3.0], dtype=np.float32)
+        )
         np.testing.assert_array_equal(
             buf.get_last_k(2),
             np.array([[2.0, 2.0], [3.0, 3.0]], dtype=np.float32),
@@ -104,7 +112,9 @@ class TestRingBuffer(unittest.TestCase):
 
 class TestAveragingRingBuffer(unittest.TestCase):
     def test_mean_uses_cached_accumulator_after_updates(self) -> None:
-        buf = AveragingRingBuffer.build(n=3, init_value=np.array([0.0, 0.0], dtype=np.float32))
+        buf = AveragingRingBuffer.build(
+            n=3, init_value=np.array([0.0, 0.0], dtype=np.float32)
+        )
         buf.update(np.array([1.0, 2.0], dtype=np.float32))
         buf.update(np.array([2.0, 4.0], dtype=np.float32))
         buf.update(np.array([3.0, 6.0], dtype=np.float32))
@@ -114,7 +124,9 @@ class TestAveragingRingBuffer(unittest.TestCase):
         np.testing.assert_allclose(buf.mean, np.array([4.0, 8.0], dtype=np.float32))
 
     def test_requires_matching_shape_for_update_and_extend(self) -> None:
-        buf = AveragingRingBuffer.build(n=3, init_value=np.array([0.0, 0.0], dtype=np.float32))
+        buf = AveragingRingBuffer.build(
+            n=3, init_value=np.array([0.0, 0.0], dtype=np.float32)
+        )
         with self.assertRaises(ValueError):
             buf.update(np.array([[1.0, 2.0]], dtype=np.float32))
         with self.assertRaises(ValueError):
@@ -142,15 +154,21 @@ class TestBitRingBuffers(unittest.TestCase):
         with self.assertRaises(TypeError):
             BitRingBuffer.build(n=2, init_value=np.array([1.0], dtype=np.float32))
         with self.assertRaises(TypeError):
-            BitAveragingRingBuffer.build(n=2, init_value=np.array([1.0], dtype=np.float32))
+            BitAveragingRingBuffer.build(
+                n=2, init_value=np.array([1.0], dtype=np.float32)
+            )
 
-        bit_buf = BitRingBuffer.build(n=2, init_value=np.array([0b00000000], dtype=np.uint8))
+        bit_buf = BitRingBuffer.build(
+            n=2, init_value=np.array([0b00000000], dtype=np.uint8)
+        )
         with self.assertRaises(TypeError):
             bit_buf.update(np.array([1.0], dtype=np.float32))
         with self.assertRaises(TypeError):
             bit_buf.extend(np.array([[1.0]], dtype=np.float32))
 
-        bit_avg_buf = BitAveragingRingBuffer.build(n=2, init_value=np.array([0b00000000], dtype=np.uint8))
+        bit_avg_buf = BitAveragingRingBuffer.build(
+            n=2, init_value=np.array([0b00000000], dtype=np.uint8)
+        )
         with self.assertRaises(TypeError):
             bit_avg_buf.update(np.array([1.0], dtype=np.float32))
         with self.assertRaises(TypeError):

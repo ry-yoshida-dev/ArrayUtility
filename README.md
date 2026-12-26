@@ -28,5 +28,5 @@ buf = AveragingRingBuffer.build(n=3, init_value=np.array([0.0, 0.0], dtype=np.fl
 buf.update(np.array([1.0, 2.0], dtype=np.float32))
 buf.update(np.array([2.0, 4.0], dtype=np.float32))
 print(buf.latest)  # [2.0, 4.0]
-print(buf.mean)    # mean over fixed window size (n=3)
+print(buf.mean)  # mean over fixed window size (n=3)
 ```
