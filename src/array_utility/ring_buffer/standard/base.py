@@ -3,6 +3,7 @@ from __future__ import annotations
 import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import override
 
 from array_type import NumericArray
 
@@ -23,6 +24,7 @@ class BaseStandardRingBuffer(BaseRingBuffer, ABC):
         Optional dtype validation hook for subclasses.
         """
 
+    @override
     def update(self, value: NumericArray) -> None:
         """
         Update the buffer with a new vector.
@@ -36,6 +38,7 @@ class BaseStandardRingBuffer(BaseRingBuffer, ABC):
         self.value[self._index] = value
         self._update_index()
 
+    @override
     def extend(self, values: NumericArray) -> None:
         """
         Extend the buffer with new vectors.
@@ -64,6 +67,7 @@ class BaseStandardRingBuffer(BaseRingBuffer, ABC):
 
     @property
     @abstractmethod
+    @override
     def mean(self) -> NumericArray:
         """
         Get the representative value of the buffer.

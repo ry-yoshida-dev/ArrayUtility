@@ -26,7 +26,7 @@ class TestEMACalculator(unittest.TestCase):
 
     def test_requires_floating_dtype_and_matching_shape(self) -> None:
         with self.assertRaises(TypeError):
-            EMACalculator(alpha=0.2, value=np.array([0, 10], dtype=np.int32))  # pyright: ignore[reportArgumentType]
+            _ = EMACalculator(alpha=0.2, value=np.array([0, 10], dtype=np.int32))  # pyright: ignore[reportArgumentType]
 
         ema = EMACalculator(alpha=0.2, value=np.array([0.0, 10.0], dtype=np.float32))
         with self.assertRaises(ValueError):
@@ -46,7 +46,10 @@ class TestBitEMACalculator(unittest.TestCase):
 
     def test_requires_uint8_input(self) -> None:
         with self.assertRaises(TypeError):
-            BitEMACalculator.build(alpha=0.2, value=np.array([1.0], dtype=np.float32))  # pyright: ignore[reportArgumentType]
+            _ = BitEMACalculator.build(
+                alpha=0.2,
+                value=np.array([1.0], dtype=np.float32),  # pyright: ignore[reportArgumentType]
+            )
 
         ema = BitEMACalculator.build(
             alpha=0.2, value=np.array([0b00000000], dtype=np.uint8)
@@ -65,7 +68,7 @@ class TestBitEMACalculator(unittest.TestCase):
 class TestRingBuffer(unittest.TestCase):
     def test_build_requires_positive_n(self) -> None:
         with self.assertRaises(ValueError):
-            RingBuffer.build(n=0, init_value=np.array([0.0, 0.0], dtype=np.float32))
+            _ = RingBuffer.build(n=0, init_value=np.array([0.0, 0.0], dtype=np.float32))
 
     def test_update_extend_and_accessors(self) -> None:
         buf = RingBuffer.build(n=3, init_value=np.array([0.0, 0.0], dtype=np.float32))
@@ -152,9 +155,9 @@ class TestBitRingBuffers(unittest.TestCase):
 
     def test_bit_buffers_require_uint8(self) -> None:
         with self.assertRaises(TypeError):
-            BitRingBuffer.build(n=2, init_value=np.array([1.0], dtype=np.float32))
+            _ = BitRingBuffer.build(n=2, init_value=np.array([1.0], dtype=np.float32))
         with self.assertRaises(TypeError):
-            BitAveragingRingBuffer.build(
+            _ = BitAveragingRingBuffer.build(
                 n=2, init_value=np.array([1.0], dtype=np.float32)
             )
 
@@ -176,4 +179,4 @@ class TestBitRingBuffers(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    _ = unittest.main()
