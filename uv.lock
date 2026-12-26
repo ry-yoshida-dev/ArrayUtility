@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T23:35:42.199524Z"
+exclude-newer = "2026-12-19T23:35:43.473428Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -27,7 +27,7 @@ wheels = [
 
 [[package]]
 name = "array-utility"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
