@@ -26,7 +26,7 @@ class TestEMACalculator(unittest.TestCase):
 
     def test_requires_floating_dtype_and_matching_shape(self) -> None:
         with self.assertRaises(TypeError):
-            EMACalculator(alpha=0.2, value=np.array([0, 10], dtype=np.int32))
+            EMACalculator(alpha=0.2, value=np.array([0, 10], dtype=np.int32))  # pyright: ignore[reportArgumentType]
 
         ema = EMACalculator(alpha=0.2, value=np.array([0.0, 10.0], dtype=np.float32))
         with self.assertRaises(ValueError):
@@ -44,11 +44,11 @@ class TestBitEMACalculator(unittest.TestCase):
 
     def test_requires_uint8_input(self) -> None:
         with self.assertRaises(TypeError):
-            BitEMACalculator.build(alpha=0.2, value=np.array([1.0], dtype=np.float32))
+            BitEMACalculator.build(alpha=0.2, value=np.array([1.0], dtype=np.float32))  # pyright: ignore[reportArgumentType]
 
         ema = BitEMACalculator.build(alpha=0.2, value=np.array([0b00000000], dtype=np.uint8))
         with self.assertRaises(TypeError):
-            ema.update(np.array([1.0], dtype=np.float32))
+            ema.update(np.array([1.0], dtype=np.float32))  # pyright: ignore[reportArgumentType]
 
     def test_requires_matching_shape(self) -> None:
         ema = BitEMACalculator.build(alpha=0.2, value=np.array([0b00000000], dtype=np.uint8))
