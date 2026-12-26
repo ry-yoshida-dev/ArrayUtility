@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -11,7 +11,7 @@ from ..base import BaseRingBuffer
 
 
 @dataclass
-class BaseAveragingRingBuffer(BaseRingBuffer):
+class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
     _accumulator: NumericArray = field(init=False)
 
     def __post_init__(self) -> None:

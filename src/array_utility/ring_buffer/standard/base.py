@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from array_type import NumericArray
@@ -10,7 +10,7 @@ from ..base import BaseRingBuffer
 
 
 @dataclass
-class BaseStandardRingBuffer(BaseRingBuffer):
+class BaseStandardRingBuffer(BaseRingBuffer, ABC):
     def __post_init__(self) -> None:
         """
         Run base validation and subclass-specific dtype checks.
