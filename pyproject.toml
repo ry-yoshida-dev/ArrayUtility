@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "array-utility"
-version = "0.0.1"
+version = "0.1.0"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
-description = "Utilities for streaming numeric arrays, including ring buffers and exponential moving averages."
+description = "NumPy utilities: groups of rows in packed arrays, read-only views, ring buffers and exponential moving averages."
 readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
