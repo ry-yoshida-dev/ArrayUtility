@@ -34,6 +34,7 @@ class BitEMACalculator:
     def __post_init__(self) -> None:
         if not 0.0 <= self.alpha <= 1.0:
             raise ValueError(f"alpha must be in [0, 1], but got {self.alpha}")
+        self._ema_value = self._ema_value.copy()
 
     def update(self, value: UInt8Array) -> None:
         """

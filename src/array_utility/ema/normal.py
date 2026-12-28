@@ -14,7 +14,8 @@ class EMACalculator:
     Attributes
     ----------
     value : FloatArray
-        Current EMA value with shape (*feature_shape).
+        Current EMA value with shape (*feature_shape). The array passed in is copied, and each update
+        stores a new array, so neither it nor a value read earlier changes.
     alpha : float, default=0.5
         Smoothing factor in [0, 1]. Larger values react faster to new samples.
     """
@@ -27,6 +28,7 @@ class EMACalculator:
             raise ValueError(f"alpha must be in [0, 1], but got {self.alpha}")
         if not np.issubdtype(self.value.dtype, np.floating):
             raise TypeError(f"value dtype must be floating, but got {self.value.dtype}")
+        self.value = self.value.copy()
 
     def update(self, value: FloatArray) -> None:
         """
@@ -39,4 +41,5 @@ class EMACalculator:
         """
         if value.shape != self.value.shape:
             raise ValueError(f"value shape {value.shape} must match {self.value.shape}")
-        self.value += self.alpha * (value - self.value)
+        updated = self.value + self.alpha * (value - self.value)
+        self.value = updated.astype(self.value.dtype, copy=False)

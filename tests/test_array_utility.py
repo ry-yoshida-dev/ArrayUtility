@@ -32,6 +32,20 @@ class TestEMACalculator(unittest.TestCase):
         with self.assertRaises(ValueError):
             ema.update(np.array([[10.0, 0.0]], dtype=np.float32))
 
+    def test_update_leaves_the_initial_array_unchanged(self) -> None:
+        initial = np.array([0.0, 10.0], dtype=np.float32)
+        ema = EMACalculator(alpha=0.2, value=initial)
+        ema.update(np.array([10.0, 0.0], dtype=np.float32))
+        np.testing.assert_array_equal(initial, np.array([0.0, 10.0], dtype=np.float32))
+
+    def test_value_read_earlier_does_not_change(self) -> None:
+        ema = EMACalculator(alpha=0.5, value=np.array([0.0], dtype=np.float32))
+        before = ema.value
+        ema.update(np.array([10.0], dtype=np.float64))
+        np.testing.assert_array_equal(before, np.array([0.0]))
+        np.testing.assert_array_equal(ema.value, np.array([5.0]))
+        self.assertEqual(ema.value.dtype, np.float32)
+
 
 class TestBitEMACalculator(unittest.TestCase):
     def test_value_thresholds_bits_with_ema(self) -> None:

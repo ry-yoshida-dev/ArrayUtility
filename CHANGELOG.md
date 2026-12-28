@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- EMA calculators copy the initial array, so `update` no longer writes to the caller's array.
+- `EMACalculator.value` no longer changes after it was read when the calculator is updated.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
