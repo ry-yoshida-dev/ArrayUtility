@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import warnings
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import override
 
 import numpy as np
@@ -13,15 +13,13 @@ from ..base import BaseRingBuffer
 
 @dataclass
 class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
-    _accumulator: NumericArray = field(init=False)
-
     def __post_init__(self) -> None:
         """
-        Run validation and initialize cached accumulator from current buffer values.
+        Run validation and initialize the cached statistics from current buffer values.
         """
         super().__post_init__()
         self._validate_dtype()
-        self._accumulator = self._sum_chunk(self.value)
+        self._initialize_statistics()
 
     def _validate_dtype(self) -> None:
         """
@@ -29,19 +27,22 @@ class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
         """
 
     @abstractmethod
-    def _sum_chunk(self, values: NumericArray) -> NumericArray:
+    def _initialize_statistics(self) -> None:
         """
-        Convert one or more vectors into accumulated statistics.
+        Compute the cached statistics from the current buffer values.
+        """
+
+    @abstractmethod
+    def _replace_rows(self, rows: slice[int, int], values: NumericArray) -> None:
+        """
+        Overwrite consecutive buffer rows and bring the cached statistics up to date.
 
         Parameters
         ----------
+        rows : slice[int, int]
+            Rows to overwrite, starting at the write position and not wrapping around.
         values : NumericArray
-            Values with shape (m, *feature_shape).
-
-        Returns
-        -------
-        NumericArray
-            Accumulated statistics with shape (*accumulator_shape).
+            New vectors with shape (rows.stop - rows.start, *feature_shape).
         """
 
     @override
@@ -54,17 +55,8 @@ class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
         value : NumericArray
             The new vector with shape (*feature_shape) to be stored.
         """
-        self._validate_vector_shape(value)
-        old_value: NumericArray = self.value[self._index, ...]
-        _ = np.add(
-            self._accumulator, self._sum_chunk(value[None, ...]), out=self._accumulator
-        )
-        _ = np.subtract(
-            self._accumulator,
-            self._sum_chunk(old_value[None, ...]),
-            out=self._accumulator,
-        )
-        self.value[self._index] = value
+        self._validate_vector(value)
+        self._replace_rows(slice(self._index, self._index + 1), value[None, ...])
         self._update_index()
 
     @override
@@ -77,7 +69,7 @@ class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
         values : NumericArray
             The new vectors with shape (m, *feature_shape) to be stored.
         """
-        self._validate_batch_shape(values)
+        self._validate_batch(values)
         m = len(values)
         if m > self.n:
             warnings.warn(
@@ -86,36 +78,16 @@ class BaseAveragingRingBuffer(BaseRingBuffer, ABC):
             )
             values = values[-self.n :]
             m = self.n
+        # A batch that wraps around is written in two parts, and the first must not change the second.
+        if np.may_share_memory(values, self.value):
+            values = values.copy()
 
         end_space = self.n - self._index
         if m <= end_space:
-            old_chunk = self.value[self._index : self._index + m]
-            _ = np.subtract(
-                self._accumulator, self._sum_chunk(old_chunk), out=self._accumulator
-            )
-            _ = np.add(
-                self._accumulator, self._sum_chunk(values), out=self._accumulator
-            )
-            self.value[self._index : self._index + m] = values
+            self._replace_rows(slice(self._index, self._index + m), values)
         else:
-            first_values = values[:end_space]
-            second_values = values[end_space:]
-            old_first = self.value[self._index :]
-            old_second = self.value[: m - end_space]
-            _ = np.subtract(
-                self._accumulator, self._sum_chunk(old_first), out=self._accumulator
-            )
-            _ = np.subtract(
-                self._accumulator, self._sum_chunk(old_second), out=self._accumulator
-            )
-            _ = np.add(
-                self._accumulator, self._sum_chunk(first_values), out=self._accumulator
-            )
-            _ = np.add(
-                self._accumulator, self._sum_chunk(second_values), out=self._accumulator
-            )
-            self.value[self._index :] = first_values
-            self.value[: m - end_space] = second_values
+            self._replace_rows(slice(self._index, self.n), values[:end_space])
+            self._replace_rows(slice(0, m - end_space), values[end_space:])
         self._update_index(m)
 
     @property

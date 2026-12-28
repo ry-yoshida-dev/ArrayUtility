@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import override
 
+import numpy as np
 from array_type import NumericArray
 
 from ..base import BaseRingBuffer
@@ -34,7 +35,7 @@ class BaseStandardRingBuffer(BaseRingBuffer, ABC):
         value : NumericArray
             The new vector with shape (*feature_shape) to be stored.
         """
-        self._validate_vector_shape(value)
+        self._validate_vector(value)
         self.value[self._index] = value
         self._update_index()
 
@@ -48,7 +49,7 @@ class BaseStandardRingBuffer(BaseRingBuffer, ABC):
         values : NumericArray
             The new vectors with shape (m, *feature_shape) to be stored.
         """
-        self._validate_batch_shape(values)
+        self._validate_batch(values)
         m = len(values)
         if m > self.n:
             warnings.warn(
@@ -57,6 +58,9 @@ class BaseStandardRingBuffer(BaseRingBuffer, ABC):
             )
             values = values[-self.n :]
             m = self.n
+        # A batch that wraps around is written in two parts, and the first must not change the second.
+        if np.may_share_memory(values, self.value):
+            values = values.copy()
         end_space = self.n - self._index
         if m <= end_space:
             self.value[self._index : self._index + m] = values
