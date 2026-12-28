@@ -9,7 +9,7 @@ These classes optimize frequent `mean` queries by updating internal statistics d
 
 | File/Directory | Responsibility |
 | --- | --- |
-| [`base.py`](base.py) | Base averaging ring buffer with incremental accumulator updates for single and batch writes. |
+| [`base.py`](base.py) | Base averaging ring buffer that keeps cached statistics up to date on single and batch writes. |
 | [`normal.py`](normal.py) | `AveragingRingBuffer` for numeric arrays with arithmetic mean from cached sums. |
 | [`bit.py`](bit.py) | `BitAveragingRingBuffer` for `uint8` bit-packed arrays with cached bit counts and majority output. |
 

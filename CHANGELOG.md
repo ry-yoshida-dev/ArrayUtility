@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- `AveragingRingBuffer`: `mean` no longer keeps the rounding error of large values, or NaN and infinity, after they have left the buffer.
+- `AveragingRingBuffer`: `mean` of `float16` vectors no longer overflows while summing.
 - EMA calculators copy the initial array, so `update` no longer writes to the caller's array.
 - `EMACalculator.value` no longer changes after it was read when the calculator is updated.
 

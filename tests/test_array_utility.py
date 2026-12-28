@@ -149,6 +149,56 @@ class TestAveragingRingBuffer(unittest.TestCase):
         with self.assertRaises(ValueError):
             buf.extend(np.array([[1.0], [2.0]], dtype=np.float32))
 
+    def test_mean_recovers_after_large_and_non_finite_values_leave(self) -> None:
+        for outlier in (1e8, np.nan, np.inf):
+            for offset in range(3):
+                for is_batch in (False, True):
+                    with self.subTest(
+                        outlier=outlier, offset=offset, is_batch=is_batch
+                    ):
+                        buf = AveragingRingBuffer.build(
+                            n=3, init_value=np.array([0.0], dtype=np.float32)
+                        )
+                        for _ in range(offset):
+                            buf.update(np.array([0.0], dtype=np.float32))
+                        buf.update(np.array([outlier], dtype=np.float32))
+                        values = np.array([[1.0], [2.0], [3.0]], dtype=np.float32)
+                        if is_batch:
+                            buf.extend(values)
+                        else:
+                            for row in range(len(values)):
+                                buf.update(values[row, ...])
+                        np.testing.assert_array_equal(
+                            buf.mean, np.array([2.0], dtype=np.float32)
+                        )
+
+    def test_mean_matches_ring_buffer_for_mixed_writes(self) -> None:
+        rng = np.random.default_rng(0)
+        for n in (1, 2, 5):
+            averaging = AveragingRingBuffer.build(n=n, init_value=np.ones((2, 3)))
+            standard = RingBuffer.build(n=n, init_value=np.ones((2, 3)))
+            for _ in range(100):
+                values = rng.normal(size=(int(rng.integers(0, n + 1)), 2, 3))
+                averaging.extend(values)
+                standard.extend(values)
+                np.testing.assert_allclose(averaging.mean, standard.mean, atol=1e-12)
+
+                value = rng.normal(size=(2, 3))
+                averaging.update(value)
+                standard.update(value)
+                np.testing.assert_allclose(averaging.mean, standard.mean, atol=1e-12)
+
+    def test_float16_mean_does_not_overflow(self) -> None:
+        buf = AveragingRingBuffer.build(
+            n=4, init_value=np.array([30000.0], dtype=np.float16)
+        )
+        for _ in range(5):
+            np.testing.assert_array_equal(
+                buf.mean, np.array([30000.0], dtype=np.float16)
+            )
+            self.assertEqual(buf.mean.dtype, np.float16)
+            buf.extend(np.full((3, 1), 30000.0, dtype=np.float16))
+
 
 class TestBitRingBuffers(unittest.TestCase):
     def test_bit_ring_buffer_mean_majority(self) -> None:

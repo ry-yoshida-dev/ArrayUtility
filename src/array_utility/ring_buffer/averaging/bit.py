@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import cast, override
 
 import numpy as np
@@ -13,7 +13,11 @@ from .base import BaseAveragingRingBuffer
 class BitAveragingRingBuffer(BaseAveragingRingBuffer):
     """
     Ring buffer for bit-encoded vectors with cached bit-count updates.
+
+    The counts are integers, so adding new rows and subtracting overwritten ones is exact.
     """
+
+    _bit_counts: IntegerArray = field(init=False)
 
     @override
     def _validate_dtype(self) -> None:
@@ -57,9 +61,19 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
         super().extend(values)
 
     @override
-    def _sum_chunk(self, values: NumericArray) -> IntegerArray:
+    def _initialize_statistics(self) -> None:
+        self._bit_counts = self._count_bits(self.value)
+
+    @override
+    def _replace_rows(self, rows: slice[int, int], values: NumericArray) -> None:
+        self._bit_counts += self._count_bits(values)
+        self._bit_counts -= self._count_bits(self.value[rows])
+        self.value[rows] = values
+
+    @staticmethod
+    def _count_bits(values: NumericArray) -> IntegerArray:
         """
-        Sum unpacked bits over a chunk.
+        Count the set bits at each bit position over a chunk.
 
         Parameters
         ----------
@@ -85,5 +99,5 @@ class BitAveragingRingBuffer(BaseAveragingRingBuffer):
             Bitwise-majority representative with shape (*feature_shape),
             where each bit is selected by majority vote across n entries.
         """
-        majority_bits = (self._accumulator >= (self.n / 2)).astype(np.uint8)
+        majority_bits = (self._bit_counts >= (self.n / 2)).astype(np.uint8)
         return np.packbits(majority_bits, axis=-1)
