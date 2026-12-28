@@ -11,7 +11,7 @@ Requires Python 3.12+.
 Own dependencies such as `array-type` come from the ry-yoshida-dev package index:
 
 ```bash
-pip install . --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
+uv pip install . --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
 ```
 
 ## Usage
