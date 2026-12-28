@@ -18,7 +18,9 @@ class BaseRingBuffer(ABC):
     n : int
         The maximum number of frames stored in the buffer.
     value : NumericArray
-        Buffer array of shape (n, *feature_shape).
+        Buffer array of shape (n, *feature_shape). The array passed in becomes the storage and is written by
+        updates, so a buffer can live in a part of a larger array; `build` allocates its own storage instead.
+        Writing to it directly bypasses the statistics averaging buffers cache.
     _index : int
         Internal pointer to the next write position.
     """
@@ -30,7 +32,7 @@ class BaseRingBuffer(ABC):
     def __post_init__(self) -> None:
         if self.n <= 0:
             raise ValueError(f"n must be greater than 0, but got {self.n}")
-        if self.value.ndim == 1:
+        if self.value.ndim < 2:
             raise ValueError(f"value must be 2D or higher, but got {self.value.ndim}")
         if self.value.shape[0] != self.n:
             raise ValueError(
@@ -67,20 +69,33 @@ class BaseRingBuffer(ABC):
         ----------
         k : int
             The number of vectors to get.
+
+        Returns
+        -------
+        NumericArray
+            Copy of the last k vectors, oldest first, with shape (k, *feature_shape).
         """
         if not (0 <= k <= self.n):
             raise ValueError(f"k ({k}) must be in range [0, {self.n}]")
         start = self._index - k
         if start >= 0:
-            return self.value[start : self._index]
+            return self.value[start : self._index].copy()
         return np.concatenate([self.value[start:], self.value[: self._index]], axis=0)
 
-    def _validate_vector_shape(self, value: NumericArray) -> None:
+    def _validate_castable(self, values: NumericArray) -> None:
+        if not np.can_cast(values.dtype, self.value.dtype, casting="same_kind"):
+            raise TypeError(
+                f"values of dtype {values.dtype} cannot be stored in a {self.value.dtype} buffer"
+            )
+
+    def _validate_vector(self, value: NumericArray) -> None:
+        self._validate_castable(value)
         expected_shape = self.value.shape[1:]
         if value.shape != expected_shape:
             raise ValueError(f"value shape {value.shape} must match {expected_shape}")
 
-    def _validate_batch_shape(self, values: NumericArray) -> None:
+    def _validate_batch(self, values: NumericArray) -> None:
+        self._validate_castable(values)
         if values.ndim != self.value.ndim:
             raise ValueError(f"values ndim {values.ndim} must match {self.value.ndim}")
         expected_shape = self.value.shape[1:]
@@ -97,10 +112,10 @@ class BaseRingBuffer(ABC):
         Returns
         -------
         NumericArray
-            The most recently stored vector with shape (*feature_shape).
+            Copy of the most recently stored vector with shape (*feature_shape).
         """
         latest: NumericArray = self.value[self._index - 1, ...]
-        return latest
+        return latest.copy()
 
     @property
     def ordered_indices(self) -> IntegerArray:

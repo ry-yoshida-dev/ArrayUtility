@@ -7,7 +7,12 @@
 - `AveragingRingBuffer`: `mean` no longer keeps the rounding error of large values, or NaN and infinity, after they have left the buffer.
 - `AveragingRingBuffer`: `mean` of `float16` vectors no longer overflows while summing.
 - EMA calculators copy the initial array, so `update` no longer writes to the caller's array.
-- `EMACalculator.value` no longer changes after it was read when the calculator is updated.
+- `EMACalculator.value`, `latest` and `get_last_k` no longer change after they were read when the calculator or buffer is updated.
+- Ring buffers: `extend` with the buffer's own `value` no longer stores wrong rows when it wraps around.
+
+### Changed
+
+- Ring buffers raise `TypeError` for vectors whose dtype cannot be stored without changing kind, such as floats in an integer buffer. `RingBuffer` truncated them silently.
 
 ## [0.1.0] - 2026-12-27
 
