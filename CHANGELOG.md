@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `ReadOnlyArray.of` is `ReadOnlyArray.view`.
+
 ## [0.2.0] - 2026-12-28
 
 ### Fixed

@@ -40,7 +40,7 @@ class RowGroups:
         offsets: Int64Array = self._integers(self.offsets, "offsets")
         if offsets.size == 0 or offsets[0] != 0 or np.any(np.diff(offsets) < 0):
             raise ValueError(f"offsets must be non-decreasing from 0. got {offsets}")
-        object.__setattr__(self, "offsets", ReadOnlyArray.of(offsets))
+        object.__setattr__(self, "offsets", ReadOnlyArray.view(offsets))
 
     @classmethod
     def from_counts(cls, counts: IntegerArray) -> RowGroups:
@@ -113,7 +113,7 @@ class RowGroups:
             np.searchsorted(indices, np.arange(group_count + 1)).astype(np.int64)
         )
         # Fills the cached property, so the indices are not expanded from the offsets again.
-        object.__setattr__(groups, "group_indices", ReadOnlyArray.of(indices))
+        object.__setattr__(groups, "group_indices", ReadOnlyArray.view(indices))
         return groups
 
     @classmethod
@@ -176,7 +176,7 @@ class RowGroups:
         Int64Array
             Read-only counts, shape (G,).
         """
-        return ReadOnlyArray.of(np.diff(self.offsets))
+        return ReadOnlyArray.view(np.diff(self.offsets))
 
     @cached_property
     def group_indices(self) -> Int64Array:
@@ -188,7 +188,7 @@ class RowGroups:
         Int64Array
             Read-only, non-decreasing indices in ``[0, G)``, shape (N,).
         """
-        return ReadOnlyArray.of(
+        return ReadOnlyArray.view(
             np.repeat(np.arange(self.group_count, dtype=np.int64), self.counts)
         )
 

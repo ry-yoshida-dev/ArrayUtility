@@ -16,7 +16,7 @@ class ReadOnlyArray:
     """
 
     @staticmethod
-    def of[ArrayT: np.ndarray](values: ArrayT) -> ArrayT:
+    def view[ArrayT: np.ndarray](values: ArrayT) -> ArrayT:
         """
         View an array so that it cannot be written through.
 
