@@ -2,7 +2,7 @@
 
 ## Overview
 
-`ArrayUtility` provides typed, NumPy-based utilities for packed and streaming arrays: the grouping of rows in packed arrays (`RowGroups`, e.g. the detections of each image of a batch), read-only views for immutable value types (`ReadOnlyArray`), and exponential moving average (EMA) and fixed-size ring buffers, including bit-oriented variants for `uint8` data.
+`ArrayUtility` provides typed, NumPy-based utilities for packed and streaming arrays: the grouping of rows in packed arrays (`RowGroups`, e.g. the detections of each image of a batch), read-only views for immutable value types (`create_read_only_view`), and exponential moving average (EMA) and fixed-size ring buffers, including bit-oriented variants for `uint8` data.
 
 ## Installation
 

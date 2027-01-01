@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **Breaking:** `ReadOnlyArray.of` is `ReadOnlyArray.view`.
+- **Breaking:** `ReadOnlyArray.of` is the function `create_read_only_view`. It always creates a view, also of arrays that are already read-only.
 
 ## [0.2.0] - 2026-12-28
 

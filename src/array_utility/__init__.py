@@ -1,7 +1,7 @@
 from array_type import FloatArray, IntegerArray, NumericArray, UInt8Array
 
 from .ema import BitEMACalculator, EMACalculator
-from .read_only_array import ReadOnlyArray
+from .read_only_view import create_read_only_view
 from .ring_buffer import (
     AveragingRingBuffer,
     BitAveragingRingBuffer,
@@ -19,8 +19,8 @@ __all__ = [
     "FloatArray",
     "IntegerArray",
     "NumericArray",
-    "ReadOnlyArray",
     "RingBuffer",
     "RowGroups",
     "UInt8Array",
+    "create_read_only_view",
 ]
